@@ -49,6 +49,7 @@
   .tcG .g{background:#eef1f8;color:#1d2b64}
   .tcG .note{font-size:14px;color:#56628a;margin:6px 2px 12px;line-height:1.45}
   .tcArrow{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:201;background:#ffc93c;color:#5a3300;font:700 15px Fredoka,Rubik,sans-serif;padding:10px 16px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.3);animation:tcB 1s ease-in-out infinite;white-space:nowrap}
+  body:has(#scrPlay.on) #tcBar,body:has(#modal.on) #tcBar{display:none!important}
   @keyframes tcB{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,8px)}}`;
   document.head.appendChild(css);
 

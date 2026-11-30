@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="עיר הכפל שלי">
 <meta name="theme-color" content="#2b6fd6">
-<title>עיר הכפל שלי</title><script src="install.js?v=1796030064"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" href="icons/icon-192.png">
+<title>עיר הכפל שלי</title><script src="install.js?v=1796030941"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -115,7 +115,7 @@ h1{font-size:32px}h2{font-size:24px}h3{font-size:19px}
 .keypad .del{font-size:24px;color:var(--mut)}
 .prow{display:flex;gap:8px}
 .hintb{flex:1;min-height:44px;border-radius:14px;background:color-mix(in srgb,var(--panel) 85%,transparent);font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px}
-.help{position:absolute;inset:0;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center;animation:fadein .25s}
+.help{position:fixed;inset:0;z-index:30;background:var(--panel);display:flex;flex-direction:column;align-items:center;gap:14px;padding:calc(var(--sa-t) + 18px) 18px calc(var(--sa-b) + 18px);text-align:center;overflow-y:auto;-webkit-overflow-scrolling:touch;animation:fadein .25s}.help>:first-child{margin-top:auto}.help>:last-child{margin-bottom:auto}.help .hch{width:92px;height:92px;flex:none}.help .hch svg{width:100%;height:100%}.help .hl{margin:0;font-weight:600;color:var(--mut,#56628a);font-size:16px}.help .b3{min-width:220px;flex:none}
 .help .big{direction:ltr;font-size:44px;font-weight:700}
 .help p{margin:0;font-size:17px;max-width:30ch}
 .dots{direction:ltr;display:grid;gap:3px;justify-content:center}
@@ -236,6 +236,9 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:2px solid var(--li
 .cert h2{font-size:26px;color:#a86e00}
 .cert .seal{width:70px;height:70px}
 .loading{align-items:center;justify-content:center;gap:12px;font-size:20px;font-weight:600}
+#playWrap{overflow-y:auto}
+@media (max-height:700px){.pcoach{min-height:66px}.pcoach .ch{width:66px;height:66px}.pcoach .bubble{margin-bottom:8px;font-size:14px}.qcard{min-height:112px}.fb{min-height:40px}.keypad button{height:clamp(44px,7.6vh,58px);font-size:26px}.hintb{min-height:40px}.qx{font-size:clamp(38px,11vw,64px)}}
+@media (max-height:590px){#scrPlay .wrap{gap:7px}.pcoach{min-height:54px}.pcoach .ch{width:54px;height:54px}.pcoach .bubble{font-size:13px;padding:6px 10px}.qcard{min-height:96px;gap:2px}.qctx{font-size:13px}.fb{min-height:30px}.keypad{gap:6px}.keypad button{height:42px;font-size:24px}.hintb{min-height:36px;font-size:14px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (min-height:760px){.pcoach .ch{width:96px;height:96px}}
 </style>
@@ -1209,10 +1212,12 @@ function helpFor(q2,full){
   if(q2.op==='÷'){const d=q2.b,n=q2.ans,p=q2.a;return{t:full?L(`חילוק הוא כפל הפוך: <bdi dir="ltr">${d} × ${n} = ${p}</bdi>, ולכן <bdi dir="ltr">${p} ÷ ${d} = ${n}</bdi>`,`Division is multiplication backwards: <bdi dir="ltr">${d} × ${n} = ${p}</bdi>, so <bdi dir="ltr">${p} ÷ ${d} = ${n}</bdi>`):L(`חילוק הוא כפל הפוך: <bdi dir="ltr">${d}</bdi> כפול כמה יוצא <bdi dir="ltr">${p}</bdi>?`,`Division is multiplication backwards: ${d} times what makes ${p}?`),x:d,y:n,parts:null,big:full?`${p} ÷ ${d} = ${n}`:`${p} ÷ ${d}`}}
   const s2=strategy(q2.a,q2.b,full);s2.big=full?`${q2.a} × ${q2.b} = ${q2.ans}`:`${q2.a} × ${q2.b}`;return s2;
 }
+function openHelp(s2,line,btn){closeHelp();$('#scrPlay').insertAdjacentHTML('beforeend',`<div class="help" id="helpOv" role="dialog" aria-modal="true"><div class="hch">${charSVG('luna',K.ch.luna,'smile')}</div><p class="hl">${line}</p><div class="big">${s2.big}</div><p>${s2.t}</p>${dotsHTML(s2.x,s2.y,s2.parts)}${btn}</div>`)}
+function closeHelp(){const h=$('#helpOv');h&&h.remove()}
 function dotsHTML(a,b,parts){if(a*b>144)return'';let h='';const split=parts?parts[0]:0;for(let i=0;i<a;i++)for(let j=0;j<b;j++)h+=`<i class="${split&&i>=split?'b':''}"></i>`;return`<div class="dots" style="grid-template-columns:repeat(${b},9px)">${h}</div>`}
 function startPlay(mode,opt={}){
   if(capped()&&mode!=='diag'){toast(L('הגעת להגבלת הזמן היומית. נתראה מחר!','Daily time limit reached. See you tomorrow!'));return}
-  const qs=buildSession(K,mode,opt);if(!qs.length){toast(L('אין תרגילים בטווח','No facts in range'));return}
+  closeHelp();const qs=buildSession(K,mode,opt);if(!qs.length){toast(L('אין תרגילים בטווח','No facts in range'));return}
   PS={mode,opt,qs,i:0,res:[],sid:uid(),t0:now(),coins:0,streak:0,before:{},hint:false,inp:'',qt:0,lock:false,req:new Set(),stage:mode==='diag'||mode==='mix'||mode==='ret'?0:stage(K)};
   poolFacts(K).forEach(k=>PS.before[k]=level(K.f[k]));
   show('scrPlay');
@@ -1236,7 +1241,7 @@ function showQ(){
   else if(PS.mode==='smart'||PS.mode==='maint'){if(lv>=3&&f.last&&now()-f.last>DAY)cx=L(tx('את התרגיל הזה כבר למדת. בוא נראה אם אתה זוכר אותו גם היום.'),"You've learned this one. Let's see if you still remember it today.");else if(!f||!(f.c+f.w))cx=L('תרגיל חדש!','New fact!');else{const C=CTX();cx=C[(PS.i+K.tot.s)%C.length]}}
   $('#qctx').textContent=cx;
   $('#qx').innerHTML=`<span>${q.a}</span><span class="op">${q.op}</span><span>${q.b}</span><span class="op">=</span><span class="ans" id="ans">&nbsp;</span>`;
-  $('#fb').innerHTML='';const h=$('#qcard .help');h&&h.remove();
+  $('#fb').innerHTML='';closeHelp();
   PS.qt=performance.now();
 }
 function key(k){
@@ -1280,16 +1285,16 @@ function submit(){
     if(!PS.req.has(q.k)&&PS.qs.length<40){PS.req.add(q.k);PS.qs.splice(Math.min(PS.i+3,PS.qs.length),0,{...q});$('#pbar').insertAdjacentHTML('beforeend','<i></i>')}
     const s2=helpFor(q,true);
     setLine('luna',L(tx('כמעט! טעויות עוזרות ללמוד. הנה טריק:'),'Almost! Mistakes help us learn. Here is a trick:'));
-    setTimeout(()=>{$('#qcard').insertAdjacentHTML('beforeend',`<div class="help"><div class="big">${s2.big}</div><p>${s2.t}</p>${dotsHTML(s2.x,s2.y,s2.parts)}<button class="b3 mint" data-act="gotit">${L(tx('הבנתי, ממשיכים!'),'Got it, next!')}</button></div>`)},450);
+    setTimeout(()=>{if(PS&&PS.qs[PS.i]===q)openHelp(s2,L(tx('כמעט! הנה טריק:'),'Almost! Here is a trick:'),`<button class="b3 mint" data-act="gotit">${L(tx('הבנתי, ממשיכים!'),'Got it, next!')}</button>`)},450);
   }
 }
 function gauge(ms,tg){const f=clamp(1-ms/(tg*1.6),0,1),a=Math.PI*(1-f),x=48+38*Math.cos(a),y=50-38*Math.sin(a);
   return`<svg class="gauge" viewBox="0 0 96 56" aria-hidden="true"><path d="M10 50 A38 38 0 0 1 86 50" stroke="var(--panel2)" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M10 50 A38 38 0 0 1 86 50" stroke="url(#gg)" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="${119.4*f} 200"/><defs><linearGradient id="gg"><stop offset="0" stop-color="#ffd23f"/><stop offset="1" stop-color="#22c3a6"/></linearGradient></defs><line x1="48" y1="50" x2="${x}" y2="${y}" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><circle cx="48" cy="50" r="5" fill="var(--ink)"/></svg>`}
 function advance(){if(!PS)return;PS.i++;if(PS.i>=PS.qs.length)endPlay();else showQ()}
 function hint(){if(!PS||PS.lock||PS.hint)return;const q=PS.qs[PS.i],s2=helpFor(q,false);PS.hint=true;setLine('luna',L(tx('רמז קטן, ואתה ממשיך לבד:'),'A little hint, then you finish it:'));
-  $('#qcard').insertAdjacentHTML('beforeend',`<div class="help"><div class="big">${s2.big}</div><p>${s2.t}</p>${dotsHTML(s2.x,s2.y,s2.parts)}<button class="b3 blue" data-act="closehelp">${L('חזרה לתרגיל','Back to the question')}</button></div>`)}
+  openHelp(s2,L(tx('רמז קטן, ואתה ממשיך לבד:'),'A little hint, then you finish it:'),`<button class="b3 blue" data-act="closehelp">${L('חזרה לתרגיל','Back to the question')}</button>`)}
 /* ================= END OF SESSION & PROGRESSION ================= */
-function endPlay(early){
+function endPlay(early){closeHelp();
   const P2=PS;PS=null;if(!P2)return;
   const done=P2.res.filter(Boolean);if(!done.length){goHome();return}
   const n=done.length,c=done.filter(r=>r.ok&&!r.hint).length,okT=done.filter(r=>r.ok&&!r.hint).map(r=>r.ms);
@@ -1638,8 +1643,8 @@ document.addEventListener('click',e=>{
     case'rename2':{const c=$('#cityIn').value.trim();if(c){K.city=c;Store.save();City.refresh(true)}closeModal();renderHome();break}
     case'quitplay':modal(`<h3>${L(tx('לצאת מהסבב?'),'Leave this round?')}</h3><p style="margin:0">${L(tx('כל מה שענית עד עכשיו נשמר.'),'Everything you answered so far is saved.')}</p><button class="b3" data-act="quit2">${L('יציאה','Leave')}</button><button class="b3 ghost" data-act="close">${L(tx('ממשיכים לשחק'),'Keep playing')}</button>`,{center:true});break;
     case'quit2':closeModal();endPlay(true);break;
-    case'gotit':$('#qcard .help')?.remove();advance();break;
-    case'closehelp':$('#qcard .help')?.remove();PS&&(PS.qt=performance.now());break;
+    case'gotit':closeHelp();advance();break;
+    case'closehelp':closeHelp();PS&&(PS.qt=performance.now());break;
     case'hint':hint();break;
     case'skipq':if(PS&&!PS.lock){PS.inp='0';submit()}break;
     case'seezone':closeModal();goHome();City.focusZone(DIST[+b.dataset.d]);break;
@@ -1652,7 +1657,7 @@ document.addEventListener('click',e=>{
   }
 });
 document.addEventListener('keydown',e=>{
-  if(PS&&$('#scrPlay').classList.contains('on')&&!modalOpen){if(/^[0-9]$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('del');else if(e.key==='Enter'){const h=$('#qcard .help button');h?h.click():key('go')}return}
+  if(PS&&$('#scrPlay').classList.contains('on')&&!modalOpen){if(/^[0-9]$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('del');else if(e.key==='Enter'){const h=$('#helpOv button');h?h.click():key('go')}return}
   if(e.key==='Enter'&&e.target.closest&&e.target.closest('#onbWrap')){onbNext();e.preventDefault()}
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden)Store.flush();else if(PS)PS.qt=performance.now()-Math.min(performance.now()-PS.qt,8000)});
