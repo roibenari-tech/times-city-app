@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="עיר הכפל שלי">
 <meta name="theme-color" content="#2b6fd6">
-<title>עיר הכפל שלי</title><script src="install.js?v=1796030941"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" href="icons/icon-192.png">
+<title>עיר הכפל שלי</title><script src="install.js?v=1796032171"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -1297,6 +1297,7 @@ function hint(){if(!PS||PS.lock||PS.hint)return;const q=PS.qs[PS.i],s2=helpFor(q
 function endPlay(early){closeHelp();
   const P2=PS;PS=null;if(!P2)return;
   const done=P2.res.filter(Boolean);if(!done.length){goHome();return}
+  try{window.tcEvent&&tcEvent(P2.mode==='diag'?'first-check-done':early?'round-left-early':'round-done')}catch(e){}
   const n=done.length,c=done.filter(r=>r.ok&&!r.hint).length,okT=done.filter(r=>r.ok&&!r.hint).map(r=>r.ms);
   const dur=Math.min(now()-P2.t0,n*60000),s=stats(K),at=okT.length?Math.round(avg(okT)):0;
   const prevAt=avg(K.ses.filter(x=>x.at&&x.m!=='diag').slice(-3).map(x=>x.at));
@@ -1375,6 +1376,7 @@ function missionDoneModal(m,gift){modal(`<div class="celebrate" style="display:f
 function districtModal(d){modal(`<div class="celebrate" style="display:flex;flex-direction:column;gap:10px">${charSVG('max',K.ch.max,'open','victory')}<h2>${L('אזור חדש נפתח!','A new district opened!')}</h2><p style="margin:0;font-size:20px"><b>${d.name}</b></p><p class="mut" style="margin:0">${L(tx('בזכות הידע שלך העיר גדלה. יש באזור מבנים חדשים לבנות.'),'Your knowledge made the city grow. There are new buildings to build here.')}</p><button class="b3 big" data-act="seezone" data-d="${d.id}">${L(tx('לראות את האזור'),'See the district')}</button></div>`,{center:true});FX.burst(100);Snd.fan()}
 function achModal(list){modal(`<div class="celebrate" style="display:flex;flex-direction:column;gap:10px">${charSVG('zik',K.ch.zik,'open','victory')}<h2>${list.length>1?L('הישגים חדשים!','New medals!'):L('הישג חדש!','New medal!')}</h2><div class="medals" style="width:100%">${list.slice(0,6).map((a,i)=>`<div class="medal">${medalSVG(i+ACHS(K).findIndex(x=>x[0]===a[0]),1)}${tx(a[1])}<small>${tx(a[2]||'')}</small></div>`).join('')}</div>${list.length>6?`<span class="mut">${L(`ועוד ${list.length-6} מדליות בלשונית ההישגים`,`and ${list.length-6} more in the Medals tab`)}</span>`:''}<div class="row" style="justify-content:center"><span class="chip">${IC.gem}+${list.length}</span><span class="chip">${IC.coin}+${list.length*15}</span></div><button class="b3 big" data-act="close">${L('איזה כיף!','Awesome!')}</button></div>`,{center:true});Snd.fan()}
 function declareMastery(events){
+  try{window.tcEvent&&tcEvent('full-mastery')}catch(e){}
   K.ms.dec=now();K.maint=1;K.boost=0;CH_ORDER.forEach(id=>K.ch[id]=5);K.mis={i:STORY.length,base:snap(K)};
   const d=DIST[6];K.dseen=K.dseen||[0];if(!K.dseen.includes(6))K.dseen.push(6);
   autoPlace('statue');
@@ -1420,6 +1422,7 @@ function onbNext(){
   if(ONB.step===1){d.name=($('#onbName').value||'').trim();if(!d.name){toast(L('מה השם שלך?',"What's your name?"));return}}
   if(ONB.step===3){d.city=($('#onbCity').value||'').trim();if(!d.city){toast(L('צריך שם לעיר','Your city needs a name'));return}}
   if(ONB.step===6){Snd.fan();FX.burst(180,.5,.4);
+    try{window.tcEvent&&tcEvent('child-added')}catch(e){}
     const k=newKid({name:d.name,sex:d.sex,city:d.city,range:d.range,comp:d.comp,onb:1});KIDS[k.id]=k;META.kids.push(k.id);META.cur=k.id;K=k;K.dseen=[0];Store.save();City.setKid(K)}
   ONB.step++;if(isEN()&&ONB.step===2)ONB.step=3;renderOnb();
 }

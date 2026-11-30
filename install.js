@@ -6,6 +6,30 @@
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
   const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   window.tcStandalone=standalone;
+
+  /* ---------- anonymous usage counts (GoatCounter, no cookies, no personal data) ----------
+     What is sent: which screen opened (app icon / browser), and anonymous milestones such as
+     "a round was finished" or "came back in week 3". Nothing about the child is sent. */
+  (function(){
+    const Q=[];let ready=false;
+    function send(path,title,ev){if(ready&&window.goatcounter&&goatcounter.count)try{goatcounter.count({path,title:title||path,event:!!ev})}catch(e){}else Q.push([path,title,ev])}
+    window.tcEvent=(name)=>send(name,name,true);
+    window.goatcounter={no_onload:true};
+    const sc=document.createElement('script');sc.async=true;sc.src='https://gc.zgo.at/count.js';sc.dataset.goatcounter='https://timescity.goatcounter.com/count';
+    sc.onload=()=>{ready=true;while(Q.length){const q=Q.shift();send(q[0],q[1],q[2])}};
+    document.head.appendChild(sc);
+    const app=standalone();
+    send(app?'/open-app':'/open-web',app?'Opened from home-screen icon':'Opened in browser');
+    try{
+      const day=Math.floor(Date.now()/864e5);let first=+localStorage.getItem('tc_first');
+      if(!first){first=day;localStorage.setItem('tc_first',String(day));send('new-device','New device (first open)',true)}
+      if(localStorage.getItem('tc_lastday')!==String(day)){localStorage.setItem('tc_lastday',String(day));send('active-day','Active device today',true)}
+      const wk=Math.floor((day-first)/7)+1;
+      if(wk>1&&localStorage.getItem('tc_lastwk')!==String(wk)){localStorage.setItem('tc_lastwk',String(wk));send('back-week-'+(wk>12?'13plus':wk),'Still playing in week '+(wk>12?'13+':wk),true)}
+    }catch(e){}
+    addEventListener('appinstalled',()=>send('installed','Installed to home screen',true));
+  })();
+
   if(standalone())return;
 
   const ua=navigator.userAgent;
